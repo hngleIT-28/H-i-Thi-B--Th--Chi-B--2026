@@ -18,69 +18,55 @@
             </div>
             
             <button class="btn-modern pulse-effect" onclick="goToLogin()">
-    <span>Vào Hệ Thống</span>
-    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <line x1="5" y1="12" x2="19" y2="12"></line>
-        <polyline points="12 5 19 12 12 19"></polyline>
-    </svg>
-</button>
-        </div>
-
-        <div id="login-screen" class="screen hide">
-            <h2>ĐĂNG NHẬP HỆ THỐNG</h2>
-            
-            <div class="input-group-modern">
-                <div class="input-wrapper">
-                    <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                        <circle cx="12" cy="7" r="4"></circle>
-                    </svg>
-                    <input type="text" id="username" required placeholder=" ">
-                    <label for="username">Họ và tên thí sinh</label>
-                </div>
-            </div>
-
-            <div class="input-group-modern">
-                <div class="input-wrapper">
-                    <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M3 21h18M3 10h18M3 6h18M3 14h18M3 18h18M5 21V3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v18"></path>
-                    </svg>
-                    <input type="text" id="userclass" required placeholder=" ">
-                    <label for="userclass">Đơn vị công tác</label>
-                </div>
-            </div>
-
-            <button class="btn-modern" onclick="startQuiz()">
-                <span>Bắt đầu làm bài</span>
-                <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <line x1="5" y1="12" x2="19" y2="12"></line>
-                    <polyline points="12 5 19 12 12 19"></polyline>
-                </svg>
+                <span>VÀO HỆ THỐNG</span>
             </button>
         </div>
 
-        <div id="quiz-screen" class="screen hide">
-            <div class="quiz-mini-header">
-                <img src="logo-trungdoan.png" alt="Logo" class="mini-logo">
-                <h3>Thí sinh: <span id="display-name"></span></h3>
+        <div id="login-screen" class="screen hide">
+            <h2>ĐĂNG NHẬP THÔNG TIN THÍ SINH</h2>
+            <div class="form-group">
+                <label for="user-name">Họ và tên:</label>
+                <input type="text" id="user-name" placeholder="Nhập đầy đủ họ và tên...">
             </div>
-            <div id="quiz-container"></div>
-            <button id="submit-btn" class="submit-btn" onclick="submitQuiz()">Nộp bài</button>
+            <div class="form-group">
+                <label for="user-unit">Chức vụ - Đơn vị:</label>
+                <input type="text" id="user-unit" placeholder="Ví dụ: Bí thư Chi bộ Đại đội 1...">
+            </div>
+            <button class="btn-modern" onclick="handleLogin()">TIẾP TỤC</button>
         </div>
 
-        <div id="loading-screen" class="screen hide">
-            <div class="loader-container">
-                <div class="radar-loader"></div>
-                <p class="loader-text">HỆ THỐNG ĐANG PHÂN TÍCH VÀ CHẤM ĐIỂM...</p>
+        <div id="waiting-screen" class="screen hide">
+            <div class="welcome-box">
+                <p>Đồng chí: <strong id="display-name" style="color: #1b4332;">---</strong></p>
+                <p>Đơn vị: <strong id="display-unit" style="color: #1b4332;">---</strong></p>
             </div>
+            <div class="draw-zone">
+                <h3>BẤM ĐỂ BỐC THĂM ĐỀ THI RANDOM</h3>
+                <button class="btn-draw" onclick="startExam()">BỐC ĐỀ & LÀM BÀI</button>
+            </div>
+        </div>
+
+        <div id="quiz-screen" class="screen hide">
+            <div id="quiz-timer" class="fixed-timer-box hide">
+                <div class="timer-label">THỜI GIAN CÒN LẠI</div>
+                <div id="timer-countdown">45:00</div>
+            </div>
+
+            <div class="quiz-mini-header">
+                <h3>Bộ đề: <span id="current-exam-title">---</span></h3>
+                <img src="logo-trungdoan.png" class="mini-logo" alt="Logo">
+            </div>
+
+            <div id="quiz-container"></div>
+
+            <button id="submit-btn" class="submit-btn" onclick="showResults()">NỘP BÀI THI</button>
         </div>
 
         <div id="result-screen" class="screen hide">
-            <div class="completion-container-modern">
-                <div id="badge-container"></div>
-                <h2 id="result-status-text" class="completion-title">HOÀN THÀNH BÀI THI</h2>
-                <p class="sub-text-modern">Đồng chí: <span id="username-test"></span></p>
-                <p class="sub-text-unit">Đơn vị: <span id="userunit-test"></span></p>
+            <div class="result-card">
+                <h2>KẾT QUẢ HỘI THI</h2>
+                <p class="candidate-info">Đồng chí: <span id="res-name">---</span></p>
+                <p class="candidate-info" style="margin-bottom: 25px;">Đơn vị: <span id="res-unit">---</span></p>
 
                 <div class="score-circle-wrapper">
                     <div class="score-circle">

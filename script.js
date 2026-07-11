@@ -1012,137 +1012,162 @@ const ALL_EXAMS = {
     ]
 };
 
-// --- CÁC BIẾN TOÀN CỤC ---
+// ==========================================
+// BIẾN TOÀN CỤC QUẢN LÝ TRẠNG THÁI HỆ THỐNG
+// ==========================================
+let candidateName = "";
+let candidateUnit = "";
+let currentExamKey = "";
 let currentExamQuestions = [];
-let currentExamName = "";
-let introScreen, loginScreen, quizScreen, resultScreen, quizContainer;
+let timeLeft = 45 * 60; // 45 phút thành giây
+let timerInterval = null;
 
-// Khởi tạo DOM khi tải trang
-document.addEventListener("DOMContentLoaded", function() {
-    introScreen = document.getElementById('intro-screen');
-    loginScreen = document.getElementById('login-screen');
-    quizScreen = document.getElementById('quiz-screen');
-    resultScreen = document.getElementById('result-screen');
-    quizContainer = document.getElementById('quiz-container');
-});
-
-// Chuyển sang màn hình Đăng nhập
+// Điều hướng màn hình khởi động
 function goToLogin() {
-    if (introScreen && loginScreen) {
-        introScreen.classList.add('hide');
-        loginScreen.classList.remove('hide');
-        loginScreen.classList.add('slide-in-effect');
-    }
+    document.getElementById("intro-screen").classList.add("hide");
+    document.getElementById("login-screen").classList.remove("hide");
 }
 
-// Bắt đầu làm bài - Random bốc đề
-function startQuiz() {
-    const name = document.getElementById('username').value.trim();
-    const userClass = document.getElementById('userclass').value.trim();
-    
-    if (name === "" || userClass === "") {
-        alert("Vui lòng nhập đầy đủ Họ tên và Đơn vị!");
+// Xử lý logic Đăng nhập thông tin thí sinh
+function handleLogin() {
+    const nameInput = document.getElementById("user-name").value.trim();
+    const unitInput = document.getElementById("user-unit").value.trim();
+
+    if (!nameInput || !unitInput) {
+        alert("Đồng chí vui lòng điền đầy đủ Họ tên và Chức vụ - Đơn vị!");
         return;
     }
-    
-    // Thuật toán Bốc đề Ngẫu nhiên từ 4 bộ đề
+
+    candidateName = nameInput.toUpperCase();
+    candidateUnit = unitInput;
+
+    // Hiển thị thông tin lên màn hình chờ bốc thăm
+    document.getElementById("display-name").textContent = candidateName;
+    document.getElementById("display-unit").textContent = candidateUnit;
+
+    document.getElementById("login-screen").classList.add("hide");
+    document.getElementById("waiting-screen").classList.remove("hide");
+}
+
+// BỐC THĂM ĐỀ NGẪU NHIÊN VÀ CHẠY ĐỒNG HỒ ĐẾM NGƯỢC
+function startExam() {
     const examKeys = Object.keys(ALL_EXAMS);
-    const randomKey = examKeys[Math.floor(Math.random() * examKeys.length)];
-    
-    currentExamQuestions = ALL_EXAMS[randomKey];
-    
-    // Thiết lập nhãn mã đề thi hiển thị trực quan công bằng
-    if(randomKey === "exam1") currentExamName = "Đề số 01";
-    if(randomKey === "exam2") currentExamName = "Đề số 02";
-    if(randomKey === "exam3") currentExamName = "Đề số 03";
-    if(randomKey === "exam4") currentExamName = "Đề số 04";
+    currentExamKey = examKeys[Math.floor(Math.random() * examKeys.length)];
+    currentExamQuestions = ALL_EXAMS[currentExamKey];
 
-    // Hiển thị thông tin thí sinh và Mã đề tại góc phòng thi
-    document.getElementById('display-name').innerText = `${name} (${currentExamName})`;
-    
-    loginScreen.classList.add('hide');
-    quizScreen.classList.remove('hide');
-    
-    buildQuiz();
+    const examNumber = currentExamKey.replace("exam", "");
+    document.getElementById("current-exam-title").textContent = "BỘ ĐỀ SỐ " + examNumber;
+
+    renderQuestions(currentExamQuestions);
+
+    document.getElementById("waiting-screen").classList.add("hide");
+    document.getElementById("quiz-screen").classList.remove("hide");
+
+    // KÍCH HOẠT CHẠY ĐỒNG HỒ ĐẾM NGƯỢC 45 PHÚT
+    startTimer();
 }
 
-// Xây dựng giao diện danh sách câu hỏi
-function buildQuiz() {
-    const output = [];
-    currentExamQuestions.forEach((currentQuestion, questionNumber) => {
-        const answers = [];
-        for(let letter in currentQuestion.answers){
-            answers.push(
-                `<label class="quiz-answer-label">
-                    <input type="radio" name="question${questionNumber}" value="${letter}"> 
-                    ${letter.toUpperCase()}: ${currentQuestion.answers[letter]}
-                </label>`
-            );
+// Hàm khởi chạy đồng hồ đếm ngược
+function startTimer() {
+    if (timerInterval) clearInterval(timerInterval); // Xóa bộ đếm cũ nếu có
+    
+    const timerBox = document.getElementById("quiz-timer");
+    const timerDisplay = document.getElementById("timer-countdown");
+    
+    // Hiển thị khung đồng hồ cố định
+    timerBox.classList.remove("hide");
+    timeLeft = 45 * 60; // Reset lại đủ 45 phút
+
+    timerInterval = setInterval(function() {
+        let minutes = Math.floor(timeLeft / 60);
+        let seconds = timeLeft % 60;
+
+        minutes = minutes < 10 ? "0" + minutes : minutes;
+        seconds = seconds < 10 ? "0" + seconds : seconds;
+
+        timerDisplay.textContent = minutes + ":" + seconds;
+
+        // XỬ LÝ KHI BỊ HẾT GIỜ (Tự động nộp bài)
+        if (timeLeft <= 0) {
+            clearInterval(timerInterval);
+            timerDisplay.textContent = "00:00";
+            alert("Đã hết thời gian 45 phút làm bài! Hệ thống tự động ghi nhận các kết quả và nộp bài.");
+            showResults(); // Ép hệ thống nộp bài ngay lập tức
         }
-        output.push(`
-            <div class="question-block">
-                <div class="question-text">${currentQuestion.question}</div>
-                <div class="answers-list">${answers.join('')}</div>
-            </div>
-        `);
-    });
-    quizContainer.innerHTML = output.join('');
 
-    // Hiệu ứng tương tác mượt mà khi chọn đáp án
-    document.querySelectorAll('.quiz-answer-label').forEach(label => {
-        label.addEventListener('click', function() {
-            const parent = this.closest('.answers-list');
-            parent.querySelectorAll('label').forEach(l => l.classList.remove('selected-answer'));
-            
-            this.classList.add('selected-answer');
-            const radio = this.querySelector('input[type="radio"]');
-            if (radio) radio.checked = true;
-        });
+        timeLeft--;
+    }, 1000);
+}
+
+// Hàm render danh sách câu hỏi ra màn hình
+function renderQuestions(questions) {
+    const container = document.getElementById("quiz-container");
+    container.innerHTML = ""; 
+
+    questions.forEach((q, index) => {
+        const qBlock = document.createElement("div");
+        qBlock.className = "question-block";
+
+        let answersHtml = "";
+        for (const letter in q.answers) {
+            answersHtml += `
+                <li class="answer-item">
+                    <label>
+                        <input type="radio" name="question-${index}" value="${letter}">
+                        <span><strong>${letter.toUpperCase()}.</strong> ${q.answers[letter]}</span>
+                    </label>
+                </li>
+            `;
+        }
+
+        qBlock.innerHTML = `
+            <div class="question-text">${q.question}</div>
+            <ul class="answers-list">${answersHtml}</ul>
+        `;
+        container.appendChild(qBlock);
     });
 }
 
-// Nộp bài và chấm điểm
-function submitQuiz() {
-    const answerContainers = quizContainer.querySelectorAll('.answers-list');
-    let numCorrect = 0;
-    
-    currentExamQuestions.forEach((currentQuestion, questionNumber) => {
-        const answerContainer = answerContainers[questionNumber];
-        const selector = `input[name=question${questionNumber}]:checked`;
-        const userAnswer = (answerContainer.querySelector(selector) || {}).value;
-        if(userAnswer === currentQuestion.correctAnswer) {
-            numCorrect++;
+// XỬ LÝ TÍNH ĐIỂM, DỪNG ĐỒNG HỒ VÀ ĐỒNG BỘ GOOGLE SHEET
+function showResults() {
+    // 1. Dừng đồng hồ và ẩn đi ngay lập tức khi kết thúc bài thi
+    if (timerInterval) clearInterval(timerInterval);
+    document.getElementById("quiz-timer").classList.add("hide");
+
+    let correctCount = 0;
+    let wrongCount = 0;
+    const totalQuestions = currentExamQuestions.length;
+
+    currentExamQuestions.forEach((q, index) => {
+        const selectedOption = document.querySelector(`input[name="question-${index}"]:checked`);
+        if (selectedOption && selectedOption.value === q.correctAnswer) {
+            correctCount++;
+        } else {
+            wrongCount++;
         }
     });
 
-    const name = document.getElementById('username').value.trim();
-    const unit = document.getElementById('userclass').value.trim();
-    const numWrong = currentExamQuestions.length - numCorrect;
-    
-    // Quy đổi điểm số chính xác trên thang điểm 100
-    const totalPoints = Math.floor((numCorrect / currentExamQuestions.length) * 100);
+    const finalScore = ((correctCount / totalQuestions) * 10).toFixed(2);
 
-    showResults(numCorrect, totalPoints);
-    sendToAdmin(name, unit, numCorrect, numWrong, totalPoints);
-    
-    if (typeof confetti === 'function') fireConfetti();
+    document.getElementById("res-name").textContent = candidateName;
+    document.getElementById("res-unit").textContent = candidateUnit;
+    document.getElementById("final-score").textContent = finalScore;
+    document.getElementById("correct-count").textContent = correctCount;
+    document.getElementById("wrong-count").textContent = wrongCount;
+
+    document.getElementById("quiz-screen").classList.add("hide");
+    document.getElementById("result-screen").classList.remove("hide");
+
+    fireConfetti();
+
+    const friendlyExamName = "Bộ đề số " + currentExamKey.replace("exam", "");
+
+    // 2. Đồng bộ kết quả thẳng về Google Sheet qua SheetDB
+    sendDataToGoogleSheet(candidateName, candidateUnit, friendlyExamName, correctCount, wrongCount, finalScore);
 }
 
-// Hiển thị kết quả lên bảng biểu
-function showResults(numCorrect, totalPoints) {
-    quizScreen.classList.add('hide');
-    resultScreen.classList.remove('hide');
-    
-    document.getElementById('username-test').innerText = document.getElementById('username').value;
-    document.getElementById('userunit-test').innerText = `${document.getElementById('userclass').value} (${currentExamName})`;
-    
-    document.getElementById('final-score').innerText = totalPoints;
-    document.getElementById('correct-count').innerText = numCorrect;
-    document.getElementById('wrong-count').innerText = currentExamQuestions.length - numCorrect;
-}
-
-// Gửi kết quả mã hóa trực tuyến lên Google Sheets thông qua API SheetDB
-function sendToAdmin(name, unit, correct, wrong, points) {
+// API gửi dữ liệu về Google Sheet giữ nguyên cấu hình cũ của bạn
+function sendDataToGoogleSheet(name, unit, currentExamName, correct, wrong, points) {
     const API_URL = "https://sheetdb.io/api/v1/a4cy1oyhzohpg";
     const currentTime = new Date().toLocaleString('vi-VN');
     
@@ -1153,7 +1178,7 @@ function sendToAdmin(name, unit, correct, wrong, points) {
             data: [{ 
                 'ThoiGian': currentTime, 
                 'HoTen': name, 
-                'DonVi': `${unit} (${currentExamName})`, // Tự động ghi chú rõ tên đề thi bốc trúng
+                'DonVi': `${unit} (${currentExamName})`, 
                 'SoCauDung': String(correct), 
                 'SoCauSai': String(wrong), 
                 'DiemSo': String(points) 
@@ -1172,7 +1197,7 @@ function fireConfetti() {
         var timeLeft = animationEnd - Date.now();
         if (timeLeft <= 0) return clearInterval(interval);
         var particleCount = 50 * (timeLeft / duration);
-        confetti(Object.assign({}, defaults, { particleCount, origin: { x: 0, y: 0.7 }, angle: 60, spread: 55 }));
-        confetti(Object.assign({}, defaults, { particleCount, origin: { x: 1, y: 0.7 }, angle: 120, spread: 55 }));
+        confetti(Object.assign({}, defaults, { particleCount, origin: { x: Math.random() * 0.3, y: Math.random() - 0.2 } }));
+        confetti(Object.assign({}, defaults, { particleCount, origin: { x: Math.random() * 0.3 + 0.7, y: Math.random() - 0.2 } }));
     }, 250);
 }
