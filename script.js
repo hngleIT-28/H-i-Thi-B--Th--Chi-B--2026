@@ -1168,7 +1168,7 @@ function showResults() {
 
 // API gửi dữ liệu về Google Sheet giữ nguyên cấu hình cũ của bạn
 function sendDataToGoogleSheet(name, unit, currentExamName, correct, wrong, points) {
-    const API_URL = "https://sheetdb.io/api/v1/a4cy1oyhzohpg";
+    const API_URL = "https://sheetdb.io/api/v1/id61mxk3qucij";
     const currentTime = new Date().toLocaleString('vi-VN');
     
     fetch(API_URL, {

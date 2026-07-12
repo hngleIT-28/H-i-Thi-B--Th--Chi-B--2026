@@ -191,7 +191,7 @@
     </div>
 
     <script>
-        const API_URL = "https://sheetdb.io/api/v1/a4cy1oyhzohpg";
+        const API_URL = "https://sheetdb.io/api/v1/id61mxk3qucij";
 
         async function fetchLeaderboard() {
             try {
@@ -253,8 +253,8 @@
         // Chạy lần đầu tiên ngay khi mở trang
         fetchLeaderboard();
 
-        // Thiết lập vòng lặp ngầm: Cứ mỗi 5 giây (5000 mili-giây) tự động quét Google Sheets lấy điểm mới một lần
-        setInterval(fetchLeaderboard, 5000);
+        // Thiết lập vòng lặp ngầm: Cứ mỗi 5 giây ( mili-giây) tự động quét Google Sheets lấy điểm mới một lần
+        setInterval(fetchLeaderboard, 30000);
     </script>
 </body>
 </html>
