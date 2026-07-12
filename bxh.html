@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bảng Vàng Danh Dự - Hội Thi Bí Thư Chi Bộ 2026</title>
+    <style>
+        /* Thiết kế giao diện đồng bộ phong cách Quân đội - Hiện đại */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            color: #fff;
+            background-color: #0b251a; /* Xanh rêu quân đội đậm */
+            position: relative;
+            overflow-x: hidden;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Lớp nền Trống Đồng chạy ngầm */
+        .bg-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('nen-trong-dong.jpg'); 
+            background-size: cover;
+            background-position: center;
+            opacity: 0.08; 
+            z-index: -1;
+        }
+
+        .header-bxh {
+            text-align: center;
+            margin-bottom: 30px;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        .logo-bxh {
+            height: 100px;
+            width: auto;
+            margin-bottom: 15px;
+            filter: drop-shadow(0px 4px 15px rgba(244, 208, 63, 0.3));
+        }
+
+        h1 {
+            font-size: 36px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, #fff2cc 0%, #f4d03f 50%, #f39c12 100%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 4px 10px rgba(0,0,0,0.5);
+        }
+
+        .sub-title {
+            font-size: 16px;
+            color: #a3b899;
+            margin-top: 5px;
+            font-weight: 500;
+            letter-spacing: 1px;
+        }
+
+        /* Container chứa bảng */
+        .leaderboard-box {
+            width: 100%;
+            max-width: 950px;
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(10px);
+            border: 2px solid #1b4332;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+            animation: fadeInUp 0.8s ease;
+        }
+
+        /* Trạng thái đang tải dữ liệu */
+        .loading-status {
+            text-align: center;
+            padding: 20px;
+            color: #f4d03f;
+            font-weight: 600;
+            font-size: 18px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            background-color: #1b4332;
+            color: #f4d03f;
+            font-size: 16px;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 15px 20px;
+            border-bottom: 3px solid #2d6a4f;
+        }
+
+        th:first-child { border-top-left-radius: 8px; border-bottom-left-radius: 8px; }
+        th:last-child { border-top-right-radius: 8px; border-bottom-right-radius: 8px; }
+
+        td {
+            padding: 16px 20px;
+            font-size: 16px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            font-weight: 500;
+        }
+
+        tr:hover {
+            background-color: rgba(45, 106, 79, 0.3);
+            transition: background 0.2s;
+        }
+
+        /* Định dạng đặc biệt cho Top 3 vị trí đầu */
+        .rank-badge {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            font-weight: bold;
+            font-size: 15px;
+            color: #000;
+        }
+
+        .rank-1 { background: linear-gradient(135deg, #f1c40f, #f39c12); color: #fff; box-shadow: 0 0 10px #f1c40f; }
+        .rank-2 { background: linear-gradient(135deg, #bdc3c7, #95a5a6); color: #fff; }
+        .rank-3 { background: linear-gradient(135deg, #e67e22, #d35400); color: #fff; }
+        .rank-normal { color: #a3b899; font-size: 16px; font-weight: 600; padding-left: 8px; }
+
+        .score-highlight {
+            color: #2ecc71;
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .text-center { text-align: center; }
+
+        /* Hiệu ứng chuyển động mượt */
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-overlay"></div>
+
+    <div class="header-bxh">
+        <img src="logo-trungdoan.png" alt="Logo" class="logo-bxh">
+        <h1>BẢNG VÀNG DANH DỰ</h1>
+        <div class="sub-title">HỘI THI BÍ THƯ CHI BỘ NĂM 2026 • CẬP NHẬT TỰ ĐỘNG REAL-TIME</div>
+    </div>
+
+    <div class="leaderboard-box">
+        <div id="loading" class="loading-status">Đang đồng bộ dữ liệu từ hệ thống...</div>
+        
+        <table id="bxh-table" style="display: none;">
+            <thead>
+                <tr>
+                    <th width="10%" class="text-center">Hạng</th>
+                    <th width="30%">Họ và Tên</th>
+                    <th width="30%">Đơn vị / Bộ đề</th>
+                    <th width="15%" class="text-center">Số câu đúng</th>
+                    <th width="15%" class="text-center">Điểm số</th>
+                </tr>
+            </thead>
+            <tbody id="bxh-tbody">
+                </tbody>
+        </table>
+    </div>
+
+    <script>
+        const API_URL = "https://sheetdb.io/api/v1/a4cy1oyhzohpg";
+
+        async function fetchLeaderboard() {
+            try {
+                const response = await fetch(API_URL);
+                if (!response.ok) throw new Error("Không thể kết nối API");
+                
+                const data = await response.json();
+                
+                if (data && data.length > 0) {
+                    // 1. Sắp xếp dữ liệu ngầm: Ưu tiên Điểm số cao trước, nếu bằng điểm thì ai đúng nhiều câu hơn xếp trước
+                    data.sort((a, b) => {
+                        let scoreA = parseInt(a.DiemSo) || 0;
+                        let scoreB = parseInt(b.DiemSo) || 0;
+                        if (scoreB !== scoreA) {
+                            return scoreB - scoreA;
+                        }
+                        let correctA = parseInt(a.SoCauDung) || 0;
+                        let correctB = parseInt(b.SoCauDung) || 0;
+                        return correctB - correctA;
+                    });
+
+                    // 2. Tạo nội dung bảng dữ liệu mới
+                    const tbody = document.getElementById("bxh-tbody");
+                    tbody.innerHTML = "";
+
+                    data.forEach((row, index) => {
+                        const rank = index + 1;
+                        let rankHTML = "";
+
+                        // Đổ màu huy chương cho Top 3
+                        if (rank === 1) rankHTML = `<span class="rank-badge rank-1">1</span>`;
+                        else if (rank === 2) rankHTML = `<span class="rank-badge rank-2">2</span>`;
+                        else if (rank === 3) rankHTML = `<span class="rank-badge rank-3">3</span>`;
+                        else rankHTML = `<span class="rank-normal">${rank}</span>`;
+
+                        const tr = document.createElement("tr");
+                        tr.innerHTML = `
+                            <td class="text-center">${rankHTML}</td>
+                            <td><strong>${row.HoTen || "Không rõ"}</strong></td>
+                            <td>${row.DonVi || "Cơ sở"}</td>
+                            <td class="text-center" style="color: #f4d03f;">${row.SoCauDung || "0"}</td>
+                            <td class="text-center"><span class="score-highlight">${row.DiemSo || "0"}</span></td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+
+                    // Ẩn dòng chữ loading và hiện bảng dữ liệu thực tế
+                    document.getElementById("loading").style.display = "none";
+                    document.getElementById("bxh-table").style.display = "table";
+                } else {
+                    document.getElementById("loading").innerText = "Hiện tại chưa có thí sinh nào hoàn thành bài thi.";
+                }
+            } catch (error) {
+                console.error("Lỗi tải BXH:", error);
+                document.getElementById("loading").innerText = "Lỗi kết nối máy chủ! Đang thử kết nối lại...";
+            }
+        }
+
+        // Chạy lần đầu tiên ngay khi mở trang
+        fetchLeaderboard();
+
+        // Thiết lập vòng lặp ngầm: Cứ mỗi 5 giây (5000 mili-giây) tự động quét Google Sheets lấy điểm mới một lần
+        setInterval(fetchLeaderboard, 5000);
+    </script>
+</body>
+</html>
