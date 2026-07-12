@@ -574,7 +574,7 @@ const ALL_EXAMS = {
         },
         {
             question: "Câu 14: Quy định số 21-QĐ/TW của Ban Chấp hành Trung ương “Quy định về công tác Kiểm tra, giám sát và kỷ luật Đảng” ban hành ngày, tháng, năm nào?",
-            answers: { a: "Ngày 26/7/2021", b: "Ngày 11/4/2026", b: "Ngày 28/7/2021", d: "Ngày 08/4/2026" },
+            answers: { a: "Ngày 26/7/2021", b: "Ngày 11/4/2026", c: "Ngày 28/7/2021", d: "Ngày 08/4/2026" },
             correctAnswer: "b"
         },
         {
